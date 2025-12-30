@@ -1,0 +1,38 @@
+{
+  "settings": {
+    "analysis": {
+      "analyzer": {
+        "department_autocomplete": {
+          "type": "custom",
+          "tokenizer": "department_tokenizer",
+          "filter": ["lowercase"]
+        }
+      },
+      "tokenizer": {
+        "department_tokenizer": {
+          "type": "edge_ngram",
+          "min_gram": 2,
+          "max_gram": 20,
+          "token_chars": ["letter"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "departmentId": {
+        "type": "integer"
+      },
+      "departmentName": {
+        "type": "text",
+        "analyzer": "department_autocomplete",
+        "search_analyzer": "standard",
+        "fields": {
+          "keyword": {
+            "type": "keyword"
+          }
+        }
+      }
+    }
+  }
+}
