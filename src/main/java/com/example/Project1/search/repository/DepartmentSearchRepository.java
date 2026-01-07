@@ -1,37 +1,47 @@
 package com.example.Project1.search.repository;
 
 import com.example.Project1.search.document.DepartmentDocument;
-import org.springframework.data.elasticsearch.annotations.Query;
-import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.elasticsearch.client.elc.NativeQuery;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.SearchHit;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
-public interface DepartmentSearchRepository
-        extends ElasticsearchRepository<DepartmentDocument, Integer> {
+import java.util.stream.Collectors;
 
-    // Keep it but DON'T use
-    List<DepartmentDocument> findByDepartmentNameContainingIgnoreCase(String name);
+@Repository
+public class DepartmentSearchRepository {
 
-    // ✅ This works for: emic → Chemical Engineering
-    @Query("""
-    {
-      "bool": {
-        "should": [
-          {
-            "match": {
-              "departmentName": {
-                "query": "?0",
-                "fuzziness": "AUTO"
-              }
-            }
-          },
-          {
-            "match_phrase_prefix": {
-              "departmentName": "?0"
-            }
-          }
-        ]
-      }
+    @Autowired
+    private ElasticsearchOperations elasticsearchOperations;
+
+    public List<DepartmentDocument> smartSearch(String keyword) {
+
+        NativeQuery query = NativeQuery.builder()
+                .withQuery(q -> q.bool(b -> b
+                        .should(s -> s.match(m -> m
+                                .field("departmentName.prefix")
+                                .query(keyword)
+                                .boost(4.0f)))
+                        .should(s -> s.match(m -> m
+                                .field("departmentName.infix")
+                                .query(keyword)
+                                .boost(2.0f)))
+                        .should(s -> s.match(m -> m
+                                .field("departmentName")
+                                .query(keyword)
+                                .fuzziness("AUTO")
+                                .operator(co.elastic.clients.elasticsearch._types.query_dsl.Operator.And)
+                                .boost(1.0f)))
+                        .minimumShouldMatch("1")
+                ))
+                .build();
+
+        return elasticsearchOperations
+                .search(query, DepartmentDocument.class)
+                .stream()
+                .map(SearchHit::getContent)
+                .collect(Collectors.toList());
     }
-    """)
-    List<DepartmentDocument> smartSearch(String keyword);
 }

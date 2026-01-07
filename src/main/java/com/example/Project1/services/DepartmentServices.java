@@ -4,22 +4,23 @@ import com.example.Project1.dto.DepartmentRequestDTO;
 import com.example.Project1.dto.DepartmentResponseDTO;
 import com.example.Project1.entity.Department;
 import com.example.Project1.repository.DepartmentRepository;
-import com.example.Project1.search.service.SearchSyncService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
 @Service
 public class DepartmentServices {
 
     @Autowired
-    private  DepartmentRepository departmentRepository;
-    @Autowired
-    private  SearchSyncService searchSyncService;
+    private DepartmentRepository departmentRepository;
 
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     // CREATE department → clear cache
     @CacheEvict(value = "departments", allEntries = true)
@@ -33,11 +34,10 @@ public class DepartmentServices {
         Department department = new Department();
         department.setDepartmentName(requestDTO.getDepartmentName());
 
-        // save to DB
         Department saved = departmentRepository.save(department);
 
-        // sync to Elasticsearch------>>>>
-        searchSyncService.syncDepartment(saved);
+        // ✅ publish event (sync handled AFTER COMMIT)
+        eventPublisher.publishEvent(saved);
 
         return new DepartmentResponseDTO(
                 saved.getDepartmentId(),

@@ -11,23 +11,27 @@ const apiClient = axios.create({
 });
 
 // Search APIs
+// Search APIs (Updated to use new Backend Endpoints)
 export const searchEmployee = async (name) => {
-    const response = await apiClient.get(`/search/employee`, {
+    // Uses the new smart search by name endpoint
+    const response = await apiClient.get(`/search/employee/by-name`, {
         params: { name }
     });
     return response.data;
 };
 
 export const searchDepartment = async (name) => {
+    // Uses the existing smart search for department
     const response = await apiClient.get(`/search/department`, {
         params: { name }
     });
     return response.data;
 };
 
-export const getEmployeesByDepartment = async (department) => {
-    const response = await apiClient.get(`/search/employee-by-department`, {
-        params: { department }
+export const getEmployeesByDepartment = async (departmentName) => {
+    // Uses the new search employees by department name endpoint
+    const response = await apiClient.get(`/search/employee/by-department`, {
+        params: { departmentName }
     });
     return response.data;
 };

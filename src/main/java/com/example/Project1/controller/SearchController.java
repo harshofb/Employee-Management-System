@@ -2,8 +2,8 @@ package com.example.Project1.controller;
 
 import com.example.Project1.dto.DepartmentResponseDTO;
 import com.example.Project1.dto.EmployeeResponseDTO;
-import com.example.Project1.search.repository.DepartmentSearchRepository;
-//import com.example.Project1.search.repository.EmployeeSearchRepository;
+import com.example.Project1.search.service.DepartmentSearchService;
+import com.example.Project1.search.service.EmployeeSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,59 +14,26 @@ import java.util.List;
 public class SearchController {
 
     @Autowired
-    private  DepartmentSearchRepository departmentSearchRepository;
-//    @Autowired
-//    private  EmployeeSearchRepository employeeSearchRepository;
+    private DepartmentSearchService departmentSearchService;
 
-//    public SearchController(DepartmentSearchRepository departmentSearchRepository,
-//                            EmployeeSearchRepository employeeSearchRepository) {
-//        this.departmentSearchRepository = departmentSearchRepository;
-//        this.employeeSearchRepository = employeeSearchRepository;
-//    }
+    @Autowired
+    private EmployeeSearchService employeeSearchService;
 
+    // DEPARTMENT SEARCH
     @GetMapping("/department")
     public List<DepartmentResponseDTO> searchDepartment(@RequestParam String name) {
-
-        return departmentSearchRepository
-                .smartSearch(name)
-                .stream()
-                .map(d -> new DepartmentResponseDTO(
-                        d.getDepartmentId(),
-                        d.getDepartmentName()
-                ))
-                .toList();
+        return departmentSearchService.searchByName(name);
     }
 
+    // EMPLOYEE SEARCH BY NAME
+    @GetMapping("/employee/by-name")
+    public List<EmployeeResponseDTO> searchEmployeeByName(@RequestParam String name) {
+        return employeeSearchService.searchByName(name);
+    }
 
-//    @GetMapping("/employee")
-//    public List<EmployeeResponseDTO> searchEmployee(@RequestParam String name) {
-//        return employeeSearchRepository
-//                .findByNameContainingIgnoreCase(name)
-//                .stream()
-//                .map(e -> new EmployeeResponseDTO(
-//                        e.getEmployeeId(),
-//                        e.getName(),
-//                        null,
-//                        null,
-//                        null,
-//                        e.getDepartmentName()
-//                ))
-//                .toList();
-//    }
-
-//    @GetMapping("/employee-by-department")
-//    public List<EmployeeResponseDTO> employeesByDepartment(@RequestParam String department) {
-//        return employeeSearchRepository
-//                .findByDepartmentName(department)
-//                .stream()
-//                .map(e -> new EmployeeResponseDTO(
-//                        e.getEmployeeId(),
-//                        e.getName(),
-//                        null,
-//                        null,
-//                        null,
-//                        e.getDepartmentName()
-//                ))
-//                .toList();
-//    }
+    // EMPLOYEE SEARCH BY DEPARTMENT
+    @GetMapping("/employee/by-department")
+    public List<EmployeeResponseDTO> searchByDepartment(@RequestParam String departmentName) {
+        return employeeSearchService.searchByDepartment(departmentName);
+    }
 }

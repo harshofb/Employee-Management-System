@@ -8,9 +8,7 @@ import org.springframework.data.elasticsearch.repository.config.EnableElasticsea
 
 @SpringBootApplication
 @EnableCaching
-//@EnableElasticsearchRepositories(
-//		basePackages = "com.example.Project1.search.repository"
-//)
+
 public class Project1Application {
 	public static void main(String[] args) {
 		SpringApplication.run(Project1Application.class, args);

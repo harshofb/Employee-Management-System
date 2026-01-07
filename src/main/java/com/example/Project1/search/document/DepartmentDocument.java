@@ -11,7 +11,6 @@ public class DepartmentDocument {
 
     private String departmentName;
 
-    // REQUIRED by Spring Data Elasticsearch
     public DepartmentDocument() {}
 
     public DepartmentDocument(Integer departmentId, String departmentName) {

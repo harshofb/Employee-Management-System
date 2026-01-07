@@ -19,7 +19,7 @@ public class DepartmentController {
         this.departmentServices = departmentServices;
     }
 
-    // POST: create department
+    //  create department
     @PostMapping("/add-new-department")
     public DepartmentResponseDTO createDepartment(
             @RequestBody DepartmentRequestDTO requestDTO) {
@@ -27,19 +27,19 @@ public class DepartmentController {
         return departmentServices.createDepartment(requestDTO);
     }
 
-    // GET: all departments
+    // Get all departments
     @GetMapping("/get-departments")
     public List<DepartmentResponseDTO> getAllDepartments() {
         return departmentServices.getAllDepartments();
     }
 
-    // GET: department by id
+    // Get department by id
     @GetMapping("/get-department-by-id/{did}")
     public DepartmentResponseDTO getDepartmentById(@PathVariable Integer did) {
         return departmentServices.getDepartmentById(did);
     }
 
-//    GEt: by department name
+//    Get by department name
     @GetMapping("/get-department-by-name/{name}")
     public DepartmentResponseDTO getDepartmentByName(@PathVariable String name) {
         return departmentServices.getDepartmentByName(name);

@@ -63,13 +63,13 @@ function App() {
     const getPlaceholder = () => {
         switch (activeTab) {
             case 'employee':
-                return 'Enter employee name...';
+                return 'Type employee name (e.g. John)...';
             case 'employeeById':
-                return 'Enter employee ID...';
+                return 'Enter numerical Employee ID...';
             case 'department':
-                return 'Enter department name...';
+                return 'Type department name (e.g. IT, HR)...';
             case 'employeesByDept':
-                return 'Enter department name...';
+                return 'Type department name to list employees...';
             default:
                 return 'Search...';
         }
@@ -78,13 +78,13 @@ function App() {
     const getSearchLabel = () => {
         switch (activeTab) {
             case 'employee':
-                return 'Search by Name';
+                return 'Find Employee';
             case 'employeeById':
-                return 'Search by ID';
+                return 'Find by ID';
             case 'department':
-                return 'Search Department';
+                return 'Find Department';
             case 'employeesByDept':
-                return 'Search Employees';
+                return 'List Employees';
             default:
                 return 'Search';
         }
@@ -105,52 +105,57 @@ function App() {
         <div className="app">
             <div className="container">
                 <header className="header">
-                    <h1>Employee Management System</h1>
-                    <p>Search and manage employees & departments with ease</p>
+                    <h1>Employee Nexus</h1>
+                    <p>Advanced Management & Search System</p>
                 </header>
 
-                <div className="search-section">
+                <div className="glass-panel">
                     <div className="search-tabs">
                         <button
                             className={`tab-button ${activeTab === 'employee' ? 'active' : ''}`}
                             onClick={() => handleTabChange('employee')}
                         >
-                            🔍 Search Employee by Name
-                        </button>
-                        <button
-                            className={`tab-button ${activeTab === 'employeeById' ? 'active' : ''}`}
-                            onClick={() => handleTabChange('employeeById')}
-                        >
-                            🆔 Search Employee by ID
-                        </button>
-                        <button
-                            className={`tab-button ${activeTab === 'department' ? 'active' : ''}`}
-                            onClick={() => handleTabChange('department')}
-                        >
-                            🏢 Search Department
+                            🔍 Employee Name
                         </button>
                         <button
                             className={`tab-button ${activeTab === 'employeesByDept' ? 'active' : ''}`}
                             onClick={() => handleTabChange('employeesByDept')}
                         >
-                            👥 Employees by Department
+                            👥 Employees by Dept
                         </button>
+                        <button
+                            className={`tab-button ${activeTab === 'department' ? 'active' : ''}`}
+                            onClick={() => handleTabChange('department')}
+                        >
+                            🏢 Department Name
+                        </button>
+                        <button
+                            className={`tab-button ${activeTab === 'employeeById' ? 'active' : ''}`}
+                            onClick={() => handleTabChange('employeeById')}
+                        >
+                            🆔 Employee ID
+                        </button>
+
+                        <div style={{ flex: 1 }}></div>
+
                         <button
                             className={`tab-button ${activeTab === 'createEmployee' ? 'active' : ''}`}
                             onClick={() => handleTabChange('createEmployee')}
+                            style={{ color: 'var(--primary-color)' }}
                         >
-                            ➕ Add Employee
+                            + New Employee
                         </button>
                         <button
                             className={`tab-button ${activeTab === 'createDepartment' ? 'active' : ''}`}
                             onClick={() => handleTabChange('createDepartment')}
+                            style={{ color: 'var(--secondary-color)' }}
                         >
-                            🏢 Add Department
+                            + New Department
                         </button>
                     </div>
 
                     {isSearchTab && (
-                        <>
+                        <div style={{ marginTop: '2rem', marginBottom: '1rem' }}>
                             <form onSubmit={handleSearch} className="search-form">
                                 <input
                                     type="text"
@@ -158,23 +163,34 @@ function App() {
                                     placeholder={getPlaceholder()}
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
+                                    autoFocus
                                 />
                                 <button type="submit" className="search-button">
                                     {getSearchLabel()}
                                 </button>
                             </form>
 
-                            {error && <div className="error">{error}</div>}
-                        </>
+                            {error && (
+                                <div className="error">
+                                    <span style={{ marginRight: '8px' }}>⚠️</span>
+                                    {error}
+                                </div>
+                            )}
+                        </div>
                     )}
+
+                    {/* Show create forms */}
+                    {activeTab === 'createEmployee' && <CreateEmployeeForm />}
+                    {activeTab === 'createDepartment' && <CreateDepartmentForm />}
                 </div>
 
-                {/* Show create forms */}
-                {activeTab === 'createEmployee' && <CreateEmployeeForm />}
-                {activeTab === 'createDepartment' && <CreateDepartmentForm />}
-
-                {/* Show search results */}
-                {isSearchTab && loading && <div className="loading">Searching...</div>}
+                {/* Show search results outside glass panel for better grid layout */}
+                {isSearchTab && loading && (
+                    <div className="loading">
+                        <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>⌛</div>
+                        Searching global database...
+                    </div>
+                )}
 
                 {isSearchTab && !loading && searched && (
                     <div className="results-section">
@@ -182,12 +198,12 @@ function App() {
                             <>
                                 <div className="results-header">
                                     <h2>
-                                        {activeTab === 'department' || activeTab === 'departmentEmployees'
+                                        {activeTab === 'department'
                                             ? 'Departments Found'
-                                            : 'Employees Found'}
+                                            : 'Search Results'}
                                     </h2>
                                     <span className="results-count">
-                                        {results.length} {results.length === 1 ? 'Result' : 'Results'}
+                                        {results.length} matches
                                     </span>
                                 </div>
                                 <div className="results-grid">
@@ -203,7 +219,11 @@ function App() {
                         ) : (
                             <div className="no-results">
                                 <div className="no-results-icon">🔍</div>
-                                <p>No results found for "{searchQuery}"</p>
+                                <h3>No matches found</h3>
+                                <p style={{ marginTop: '0.5rem' }}>
+                                    We couldn't find anything matching "<strong>{searchQuery}</strong>".
+                                    <br />Try checking for typos or use fewer keywords.
+                                </p>
                             </div>
                         )}
                     </div>
