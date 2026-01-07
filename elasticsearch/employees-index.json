@@ -1,0 +1,102 @@
+{
+  "settings": {
+    "index": {
+      "max_ngram_diff": 20
+    },
+    "analysis": {
+
+      "normalizer": {
+        "lowercase_normalizer": {
+          "type": "custom",
+          "filter": ["lowercase", "asciifolding"]
+        }
+      },
+
+      "analyzer": {
+
+        "search_lowercase_analyzer": {
+          "type": "custom",
+          "tokenizer": "keyword",
+          "filter": ["lowercase", "asciifolding"]
+        },
+
+        "prefix_analyzer": {
+          "type": "custom",
+          "tokenizer": "prefix_tokenizer",
+          "filter": ["lowercase", "asciifolding"]
+        },
+
+        "infix_analyzer": {
+          "type": "custom",
+          "tokenizer": "infix_tokenizer",
+          "filter": ["lowercase", "asciifolding"]
+        }
+      },
+
+      "tokenizer": {
+
+        "prefix_tokenizer": {
+          "type": "edge_ngram",
+          "min_gram": 2,
+          "max_gram": 15,
+          "token_chars": ["letter"]
+        },
+
+        "infix_tokenizer": {
+          "type": "ngram",
+          "min_gram": 2,
+          "max_gram": 15,
+          "token_chars": ["letter"]
+        }
+      }
+    }
+  },
+
+  "mappings": {
+    "properties": {
+
+      "employeeId": {
+        "type": "integer"
+      },
+
+      "name": {
+        "type": "text",
+        "search_analyzer": "search_lowercase_analyzer",
+        "fields": {
+          "prefix": {
+            "type": "text",
+            "analyzer": "prefix_analyzer",
+            "search_analyzer": "search_lowercase_analyzer"
+          },
+          "infix": {
+            "type": "text",
+            "analyzer": "infix_analyzer",
+            "search_analyzer": "search_lowercase_analyzer"
+          }
+        }
+      },
+
+      "email": {
+        "type": "keyword",
+        "normalizer": "lowercase_normalizer"
+      },
+
+      "departmentName": {
+        "type": "text",
+        "search_analyzer": "search_lowercase_analyzer",
+        "fields": {
+          "prefix": {
+            "type": "text",
+            "analyzer": "prefix_analyzer",
+            "search_analyzer": "search_lowercase_analyzer"
+          },
+          "infix": {
+            "type": "text",
+            "analyzer": "infix_analyzer",
+            "search_analyzer": "search_lowercase_analyzer"
+          }
+        }
+      }
+    }
+  }
+}

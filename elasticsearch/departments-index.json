@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "index": {
+      "max_ngram_diff": 20
+    },
+    "analysis": {
+      "normalizer": {
+        "lowercase_normalizer": {
+          "type": "custom",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        }
+      },
+      "tokenizer": {
+        "prefix_tokenizer": {
+          "type": "edge_ngram",
+          "min_gram": 1,
+          "max_gram": 15,
+          "token_chars": [
+            "letter",
+            "digit"
+          ]
+        },
+        "infix_tokenizer": {
+          "type": "ngram",
+          "min_gram": 2,
+          "max_gram": 15,
+          "token_chars": [
+            "letter",
+            "digit"
+          ]
+        }
+      },
+      "analyzer": {
+        "prefix_analyzer": {
+          "type": "custom",
+          "tokenizer": "prefix_tokenizer",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        },
+        "infix_analyzer": {
+          "type": "custom",
+          "tokenizer": "infix_tokenizer",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "departmentId": {
+        "type": "integer"
+      },
+      "departmentName": {
+        "type": "text",
+        "analyzer": "standard",
+        "fields": {
+          "prefix": {
+            "type": "text",
+            "analyzer": "prefix_analyzer",
+            "search_analyzer": "standard"
+          },
+          "infix": {
+            "type": "text",
+            "analyzer": "infix_analyzer",
+            "search_analyzer": "standard"
+          },
+          "keyword": {
+            "type": "keyword",
+            "normalizer": "lowercase_normalizer"
+          }
+        }
+      }
+    }
+  }
+}
